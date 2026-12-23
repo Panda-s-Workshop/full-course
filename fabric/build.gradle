@@ -69,7 +69,10 @@ dependencies {
 // -PfullcourseWithJei, -PfullcourseWithAppleSkin, -PfullcourseWithFarmersDelight and -PfullcourseWithCookingForBlockheads
 // load those mods in the dev runs
 if (project.hasProperty("fullcourseWithJei")) {
-    dependencies { localRuntime "maven.modrinth:jei:${rootProject.jei_fabric_version}" }
+    dependencies {
+        localRuntime "maven.modrinth:jei:${rootProject.jei_fabric_version}"
+        localRuntime "maven.modrinth:mezzconfig:${rootProject.mezz_config_fabric_version}"
+    }
 }
 if (project.hasProperty("fullcourseWithAppleSkin")) {
     dependencies { localRuntime "maven.modrinth:appleskin:${rootProject.appleskin_fabric_version}" }

@@ -57,7 +57,10 @@ dependencies {
 
 // -PfullcourseWithJei, -PfullcourseWithAppleSkin and -PfullcourseWithCookingForBlockheads load those mods in the dev runs
 if (project.hasProperty("fullcourseWithJei")) {
-    dependencies { localRuntime "maven.modrinth:jei:${rootProject.jei_neoforge_version}" }
+    dependencies {
+        localRuntime "maven.modrinth:jei:${rootProject.jei_neoforge_version}"
+        localRuntime "maven.modrinth:mezzconfig:${rootProject.mezz_config_neoforge_version}"
+    }
 }
 if (project.hasProperty("fullcourseWithAppleSkin")) {
     dependencies { localRuntime "maven.modrinth:appleskin:${rootProject.appleskin_neoforge_version}" }
