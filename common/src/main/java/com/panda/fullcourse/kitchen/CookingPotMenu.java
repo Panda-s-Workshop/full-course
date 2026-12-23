@@ -35,15 +35,15 @@ public class CookingPotMenu extends AbstractContainerMenu {
         this.data = data;
         pot.startOpen(inventory.player);
         for (int i = 0; i < CookingPotBlockEntity.INGREDIENTS; i++) {
-            addSlot(new Slot(pot, i, GRID_X + (i % 3) * 18, GRID_Y + (i / 3) * 18));
+            addSlot(new Slot(pot, i, GRID_X + (i % 3) * 18, GRID_Y + (i / 3) * 18, Slot.Section.INPUT));
         }
-        addSlot(new Slot(pot, CookingPotBlockEntity.CONTAINER, CONTAINER_X, CONTAINER_Y) {
+        addSlot(new Slot(pot, CookingPotBlockEntity.CONTAINER, CONTAINER_X, CONTAINER_Y, Slot.Section.SECOND_INPUT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(FoodTags.CONTAINERS);
             }
         });
-        addSlot(new Slot(pot, CookingPotBlockEntity.OUTPUT, OUTPUT_X, OUTPUT_Y) {
+        addSlot(new Slot(pot, CookingPotBlockEntity.OUTPUT, OUTPUT_X, OUTPUT_Y, Slot.Section.RESULT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;

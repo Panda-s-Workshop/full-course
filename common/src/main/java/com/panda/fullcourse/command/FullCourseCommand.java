@@ -1,7 +1,6 @@
 package com.panda.fullcourse.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.panda.fullcourse.FullCourseConfig;
@@ -23,10 +22,11 @@ import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -51,25 +51,25 @@ public final class FullCourseCommand {
 
     private FullCourseCommand() {}
 
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("fullcourse")
                 .then(Commands.literal("tier")
                         .executes(FullCourseCommand::tierInHand)
-                        .then(Commands.argument("item", ItemArgument.item(context))
+                        .then(Commands.argument("item", ItemArgument.item())
                                 .executes(c -> tier(c, ItemArgument.getItem(c, "item").createItemStack(1)))))
                 .then(Commands.literal("meals")
                         .executes(c -> meals(c, c.getSource().getPlayerOrException()))
                         .then(Commands.argument("player", EntityArgument.player())
-                                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                                 .executes(c -> meals(c, EntityArgument.getPlayer(c, "player")))))
                 .then(Commands.literal("dump")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .executes(FullCourseCommand::dump))
                 .then(Commands.literal("unlock")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.argument("players", EntityArgument.players())
-                                .then(Commands.argument("slots", IntegerArgumentType.integer(1))
-                                        .executes(c -> unlock(c, EntityArgument.getPlayers(c, "players"), IntegerArgumentType.getInteger(c, "slots")))))));
+                                .then(Commands.argument("slots", IntegerArgument.integer(1))
+                                        .executes(c -> unlock(c, EntityArgument.getPlayers(c, "players"), IntegerArgument.getInteger(c, "slots")))))));
     }
 
     private static int tierInHand(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {

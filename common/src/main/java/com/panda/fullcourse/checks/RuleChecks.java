@@ -810,7 +810,7 @@ public final class RuleChecks {
         check(ended.equals("Rabbit Stew wore off"), "the line when a meal runs out: %s", ended);
         // Vigor III held elsewhere outranks this Vigor II: grey; Mending II adds something: the tier's colour
         Map<String, Integer> colours = new java.util.HashMap<>();
-        message.visit((style, text) -> {
+        message.visitWithoutResult((style, text) -> {
             if (style.getColor() != null) colours.merge(text.strip(), style.getColor().getValue(), (a, b) -> a);
             return java.util.Optional.empty();
         }, net.minecraft.network.chat.Style.EMPTY);

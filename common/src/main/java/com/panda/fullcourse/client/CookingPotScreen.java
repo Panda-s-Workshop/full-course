@@ -7,10 +7,10 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.tooltip.BelowOrAboveWidgetTooltipPositioner;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -42,18 +42,18 @@ public class CookingPotScreen extends AbstractContainerScreen<CookingPotMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(g, mouseX, mouseY, partialTick);
-        g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
-        if (menu.heated()) g.blitSprite(RenderPipelines.GUI_TEXTURED, FLAME, 14, 14, 0, 0, leftPos + FLAME_X, topPos + FLAME_Y, 14, 14);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        super.extractBackground(g);
+        g.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+        if (menu.heated()) g.blitSprite(GuiPipeline.TEXTURED, FLAME, 14, 14, 0, 0, leftPos + FLAME_X, topPos + FLAME_Y, 14, 14);
         int arrow = Mth.ceil(menu.progress() * 24F);
-        if (arrow > 0) g.blitSprite(RenderPipelines.GUI_TEXTURED, ARROW, 24, 16, 0, 0, leftPos + ARROW_X, topPos + ARROW_Y, arrow, 16);
+        if (arrow > 0) g.blitSprite(GuiPipeline.TEXTURED, ARROW, 24, 16, 0, 0, leftPos + ARROW_X, topPos + ARROW_Y, arrow, 16);
     }
 
     /** The pot's status, right-aligned on the title row: red when something stops it, grey while the grid is incomplete. */
     @Override
-    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
-        super.extractLabels(g, mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor g) {
+        super.extractLabels(g);
         boolean incomplete = menu.status() == CookingPotBlockEntity.Status.NO_RECIPE && PotPreview.incomplete(grid());
         Component line = switch (menu.status()) {
             case NO_HEAT -> Component.translatable("gui.fullcourse.pot.status.no_heat");
@@ -65,9 +65,11 @@ public class CookingPotScreen extends AbstractContainerScreen<CookingPotMenu> {
         if (line != null) g.text(font, line, imageWidth - 8 - font.width(line), titleLabelY, incomplete ? INCOMPLETE_COLOR : STATUS_COLOR, false);
     }
 
+    /** The slots draw their own tooltips; the flame's and the arrow's go out after them. */
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor g, int mouseX, int mouseY) {
-        super.extractTooltip(g, mouseX, mouseY);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        super.extractRenderState(g);
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
         if (isHovering(FLAME_X, FLAME_Y, 14, 14, mouseX, mouseY)) {
             g.setTooltipForNextFrame(font, flameLines().stream().flatMap(c -> font.split(c, WRAP).stream()).toList(), mouseX, mouseY);
         } else if (isHovering(ARROW_X, ARROW_Y, 24, 16, mouseX, mouseY)) {

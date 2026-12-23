@@ -166,7 +166,7 @@ public final class FoodRules {
             // naturalHealthRegeneration off (UHC packs): food heals nothing, as in vanilla
             boolean regenerates = player.level().getGameRules().get(GameRules.NATURAL_HEALTH_REGENERATION);
             if (now % Recovery.NOURISH_TICKS == 0 && s.nourish() > 0) {
-                if (player.isHurt() && regenerates) player.heal(1F);
+                if (player.canHealNaturally() && regenerates) player.heal(1F);
                 s = s.withNourish(s.nourish() - 1);
             }
             if (regenerates) saturation(player);
@@ -219,7 +219,7 @@ public final class FoodRules {
         memory.fullcourse$setSavedHealth(0F);
         Benefits.apply(player, state(player).meals().strongest());
         if (saved > player.getHealth()) player.setHealth(Math.min(saved, player.getMaxHealth()));
-        if (player.isHurt() && player.lastDamageStamp == 0) player.lastDamageStamp = now;
+        if (player.canHealNaturally() && player.lastDamageStamp == 0) player.lastDamageStamp = now;
     }
 
     /** The Saturation effect heals (amplifier + 1) HP on its first tick and every second after. */
@@ -233,12 +233,12 @@ public final class FoodRules {
         SaturationRun run = SATURATION.get(player);
         run = run != null && run.effect() == effect ? new SaturationRun(effect, run.ticks() + 1) : new SaturationRun(effect, 1);
         SATURATION.put(player, run);
-        if ((run.ticks() - 1) % 20 == 0 && player.isHurt()) player.heal(effect.getAmplifier() + 1F);
+        if ((run.ticks() - 1) % 20 == 0 && player.canHealNaturally()) player.heal(effect.getAmplifier() + 1F);
     }
 
     /** Recovery runs when hurt, not Queasy, on a difficulty above Peaceful (Peaceful heals its own way), with the gamerule on. */
     private static boolean recovers(ServerPlayer player) {
-        return player.isHurt()
+        return player.canHealNaturally()
                 && !player.hasEffect(MobEffects.HUNGER)
                 && player.level().getDifficulty() != Difficulty.PEACEFUL
                 && player.level().getGameRules().get(GameRules.NATURAL_HEALTH_REGENERATION);

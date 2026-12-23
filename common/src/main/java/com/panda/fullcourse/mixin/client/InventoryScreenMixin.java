@@ -11,8 +11,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** The meals beside the survival inventory, drawn with the screen so their tooltip goes out with its own. */
 @Mixin(InventoryScreen.class)
 abstract class InventoryScreenMixin {
-    @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", at = @At("TAIL"))
-    private void fullcourse$mealList(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
-        MealList.extract(g, (InventoryScreen) (Object) this, mouseX, mouseY);
+    @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("TAIL"))
+    private void fullcourse$mealList(GuiGraphicsExtractor g, CallbackInfo ci) {
+        MealList.extract(g, (InventoryScreen) (Object) this, g.mouseX(), g.mouseY());
     }
 }

@@ -6,10 +6,10 @@
 
 **Download:** not released yet (CurseForge link here after the first release).
 
-A Minecraft 26.3 mod for NeoForge and Fabric, Java 25.
+A Minecraft 26.4.1 mod for NeoForge and Fabric, Java 25.
 
-- **NeoForge:** 26.3.0.89 or later. Nothing else is needed.
-- **Fabric:** Fabric Loader 0.19.5 or later and Fabric API 0.161.0+26.3 or later. Nothing else is needed.
+- **NeoForge:** 26.4.1.5-beta or later. Nothing else is needed.
+- **Fabric:** Fabric Loader 0.20.1 or later and Fabric API 0.170.1+26.4.1 or later. Nothing else is needed.
 
 It takes the place of the vanilla food bar, so it doesn't belong in a pack with another mod that reworks hunger.
 

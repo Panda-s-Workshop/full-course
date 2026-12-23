@@ -407,7 +407,7 @@ final class StationChecks {
                     c.level().getBlockState(pos).randomTick(c.level(), pos, c.level().getRandom());
                 }
                 check(c.level().getBlockState(pos).getValue(NetherWartBlock.AGE) == 3, "and ripen through four stages");
-                var drops = net.minecraft.world.level.block.Block.getDrops(c.level().getBlockState(pos), c.level(), pos, null);
+                var drops = net.minecraft.world.level.block.Block.getDrops(c.level().getBlockState(pos), c.level(), pos, null, null, ItemStack.EMPTY);
                 check(count(drops, item("ember_pepper")) >= 2, "ripe peppers drop 2-4: %s", drops);
             });
         });

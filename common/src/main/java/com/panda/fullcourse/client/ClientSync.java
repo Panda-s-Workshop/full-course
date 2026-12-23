@@ -14,6 +14,7 @@ import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
@@ -78,8 +79,8 @@ public final class ClientSync {
                 : Component.translatable(next.needsFeast() ? "toast.fullcourse.slot.next_feast" : "toast.fullcourse.slot.next",
                         Math.min(next.have(), next.need()), next.need(), "★".repeat(next.stars()));
         mc.gui.toastManager().addToast(new SlotToast(title, body));
-        mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.SLOT_UNLOCK.get(), 1F, 1F));
-        mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.SLOT_UNLOCK_FANFARE.get(), 1F, 1F));
+        mc.getSoundManager().play(SimpleSoundInstance.forUI(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.SLOT_UNLOCK.get()), 1F, 1F));
+        mc.getSoundManager().play(SimpleSoundInstance.forUI(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.SLOT_UNLOCK_FANFARE.get()), 1F, 1F));
     }
 
     /** Recovery heals the client was told of, and hearts it showed for them (for checks). */

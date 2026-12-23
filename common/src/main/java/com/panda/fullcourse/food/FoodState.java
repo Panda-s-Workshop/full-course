@@ -15,6 +15,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
@@ -52,7 +53,7 @@ public record FoodState(Meals<Identifier> meals, int nourish, Set<Identifier> ta
             Codec.unboundedMap(Identifier.CODEC, Codec.LONG).optionalFieldOf("helpings", Map.of()).forGetter(FoodState::helpings)
     ).apply(i, (meals, nourish, tasted, bonus, helpings) -> new FoodState(new Meals<>(meals), nourish, new LinkedHashSet<>(tasted), bonus, helpings)));
 
-    public static final StreamCodec<ByteBuf, FoodState> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
+    public static final StreamCodec<ByteBuf, FoodState> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC, NbtAccounter::defaultQuota);
 
     public FoodState {
         tasted = Collections.unmodifiableSet(new LinkedHashSet<>(tasted.size() > MAX_TASTED ? List.copyOf(tasted).subList(0, MAX_TASTED) : tasted));

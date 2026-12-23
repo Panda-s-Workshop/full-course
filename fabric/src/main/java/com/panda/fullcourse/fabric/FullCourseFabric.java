@@ -81,7 +81,7 @@ public final class FullCourseFabric implements ModInitializer {
         // at login and after /reload: the food table follows the recipes
         ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> Services.PLATFORM.sendToPlayer(player, ProfilesPayload.of(player)));
         ServerLifecycleEvents.SERVER_STARTED.register(FoodProfiles::all);
-        CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> FullCourseCommand.register(dispatcher, context));
+        CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> FullCourseCommand.register(dispatcher));
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> FoodProfiles.reset());
     }
 

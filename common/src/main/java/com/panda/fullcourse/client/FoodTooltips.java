@@ -128,7 +128,7 @@ public final class FoodTooltips {
             List<FormattedText> parts = font.getSplitter().splitLines(line, MAX_WIDTH - font.width(indent), Style.EMPTY);
             for (int i = 0; i < parts.size(); i++) {
                 MutableComponent part = Component.literal(i == 0 ? "" : indent);
-                parts.get(i).visit((style, piece) -> {
+                parts.get(i).visitWithoutResult((style, piece) -> {
                     part.append(Component.literal(piece).withStyle(style));
                     return Optional.empty();
                 }, Style.EMPTY);

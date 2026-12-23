@@ -34,9 +34,9 @@ public class BrickOvenMenu extends AbstractContainerMenu {
         this.data = data;
         oven.startOpen(inventory.player);
         for (int i = 0; i < BrickOvenBlockEntity.INGREDIENTS; i++) {
-            addSlot(new Slot(oven, i, GRID_X + (i % 2) * 18, GRID_Y + (i / 2) * 18));
+            addSlot(new Slot(oven, i, GRID_X + (i % 2) * 18, GRID_Y + (i / 2) * 18, Slot.Section.INPUT));
         }
-        addSlot(new Slot(oven, BrickOvenBlockEntity.FUEL, FUEL_X, FUEL_Y) {
+        addSlot(new Slot(oven, BrickOvenBlockEntity.FUEL, FUEL_X, FUEL_Y, Slot.Section.FUEL) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return BrickOvenBlockEntity.isFuel(stack) || stack.is(Items.BUCKET);
@@ -47,13 +47,13 @@ public class BrickOvenMenu extends AbstractContainerMenu {
                 return stack.is(Items.BUCKET) ? 1 : super.getMaxStackSize(stack);
             }
         });
-        addSlot(new Slot(oven, BrickOvenBlockEntity.OUTPUT, OUTPUT_X, OUTPUT_Y) {
+        addSlot(new Slot(oven, BrickOvenBlockEntity.OUTPUT, OUTPUT_X, OUTPUT_Y, Slot.Section.RESULT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
             }
         });
-        addSlot(new Slot(oven, BrickOvenBlockEntity.EMPTIES, EMPTIES_X, EMPTIES_Y) {
+        addSlot(new Slot(oven, BrickOvenBlockEntity.EMPTIES, EMPTIES_X, EMPTIES_Y, Slot.Section.RESULT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;

@@ -101,14 +101,14 @@ public class CuttingBoardBlock extends Block implements EntityBlock {
             if (room <= 0) return InteractionResult.TRY_WITH_EMPTY_HAND;   // full: as a different food would
             if (!level.isClientSide()) {
                 board.setItem(lying.copyWithCount(lying.getCount() + stack.consumeAndReturn(Math.min(room, stack.getCount()), player).getCount()));
-                level.playSound(null, pos, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.7F, 1.2F);
+                playPlaced(level, pos);
             }
             return InteractionResult.SUCCESS;
         }
         if (!lying.isEmpty()) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (!level.isClientSide()) {
             board.setItem(stack.consumeAndReturn(stack.getCount(), player));
-            level.playSound(null, pos, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.7F, 1.2F);
+            playPlaced(level, pos);
         }
         return InteractionResult.SUCCESS;
     }
@@ -143,5 +143,9 @@ public class CuttingBoardBlock extends Block implements EntityBlock {
         if (player instanceof ServerPlayer sp) FoodAdvancements.award(sp, "cutting_board");
         level.playSound(null, pos, ModSounds.BOARD_CHOP.get(), SoundSource.BLOCKS, 1F, 1F + level.getRandom().nextFloat() * 0.13F);
         return true;
+    }
+
+    private static void playPlaced(Level level, BlockPos pos) {
+        SoundEvents.WOOD.placeSound().ifPresent(sound -> level.playSound(null, pos, sound.value(), SoundSource.BLOCKS, 0.7F, 1.2F));
     }
 }

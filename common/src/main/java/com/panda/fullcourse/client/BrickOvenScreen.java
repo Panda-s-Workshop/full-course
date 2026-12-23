@@ -7,10 +7,11 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.tooltip.BelowOrAboveWidgetTooltipPositioner;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -37,22 +38,22 @@ public class BrickOvenScreen extends AbstractContainerScreen<BrickOvenMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(g, mouseX, mouseY, partialTick);
-        g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        super.extractBackground(g);
+        g.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
         if (menu.lit()) {
             // as the furnace: the flame shrinks from the top as the fuel burns
             int h = Mth.ceil(menu.fuelLeft() * 13F) + 1;
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, FLAME, 14, 14, 0, 14 - h, leftPos + FLAME_X, topPos + FLAME_Y + 14 - h, 14, h);
+            g.blitSprite(GuiPipeline.TEXTURED, FLAME, 14, 14, 0, 14 - h, leftPos + FLAME_X, topPos + FLAME_Y + 14 - h, 14, h);
         }
         int arrow = Mth.ceil(menu.progress() * 24F);
-        if (arrow > 0) g.blitSprite(RenderPipelines.GUI_TEXTURED, ARROW, 24, 16, 0, 0, leftPos + ARROW_X, topPos + ARROW_Y, arrow, 16);
+        if (arrow > 0) g.blitSprite(GuiPipeline.TEXTURED, ARROW, 24, 16, 0, 0, leftPos + ARROW_X, topPos + ARROW_Y, arrow, 16);
     }
 
     /** The oven's status, right-aligned on the title row: red when something stops it. */
     @Override
-    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
-        super.extractLabels(g, mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor g) {
+        super.extractLabels(g);
         boolean incomplete = menu.status() == BrickOvenBlockEntity.Status.NO_RECIPE && PotPreview.ovenIncomplete(grid());
         Component line = switch (menu.status()) {
             case NO_FUEL -> Component.translatable("gui.fullcourse.oven.status.no_fuel");
@@ -63,10 +64,12 @@ public class BrickOvenScreen extends AbstractContainerScreen<BrickOvenMenu> {
         if (line != null) g.text(font, line, imageWidth - 8 - font.width(line), titleLabelY, incomplete ? INCOMPLETE_COLOR : STATUS_COLOR, false);
     }
 
+    /** The slots draw their own tooltips; the flame's and the arrow's go out after them. */
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor g, int mouseX, int mouseY) {
-        super.extractTooltip(g, mouseX, mouseY);
-        if (hoveredSlot != null && hoveredSlot.index == BrickOvenBlockEntity.EMPTIES && !hoveredSlot.hasItem()) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        super.extractRenderState(g);
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
+        if (emptiesHovered()) {
             g.setTooltipForNextFrame(font, Component.translatable("gui.fullcourse.oven.empties"), mouseX, mouseY);
         } else if (isHovering(FLAME_X, FLAME_Y, 14, 14, mouseX, mouseY)) {
             g.setTooltipForNextFrame(font, menu.lit() ? Component.translatable("gui.fullcourse.oven.lit").withStyle(ChatFormatting.GOLD)
@@ -78,6 +81,11 @@ public class BrickOvenScreen extends AbstractContainerScreen<BrickOvenMenu> {
             var arrow = new ScreenRectangle(leftPos + ARROW_X, topPos + ARROW_Y, 24, 16);
             if (!lines.isEmpty()) g.setTooltipForNextFrame(font, lines, new BelowOrAboveWidgetTooltipPositioner(arrow), mouseX, mouseY, false);
         }
+    }
+
+    private boolean emptiesHovered() {
+        SlotWidget hovered = getHoveredSlot();
+        return hovered != null && hovered.slot().index == BrickOvenBlockEntity.EMPTIES && !hovered.slot().hasItem();
     }
 
     /** What the arrow says: how far the dish is, and what the grid makes or still needs. */

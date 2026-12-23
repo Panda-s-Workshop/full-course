@@ -19,14 +19,13 @@ import java.util.Set;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -89,7 +88,7 @@ public class JournalScreen extends Screen {
         String query = search.getValue().trim().toLowerCase(Locale.ROOT);
         dishes.clear();
         for (Item item : all) if (matches(item, query)) dishes.add(item);
-        scroll = Mth.clamp(scroll, 0, maxScroll());
+        scroll = Math.clamp(scroll, 0, maxScroll());
     }
 
     static boolean matches(Item item, String query) {
@@ -168,14 +167,15 @@ public class JournalScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(g, mouseX, mouseY, partialTick);
-        g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, left, top, 0, 0, W, H, 256, 256);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        super.extractBackground(g);
+        g.blit(GuiPipeline.TEXTURED, TEXTURE, left, top, 0, 0, W, H, 256, 256);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        super.extractRenderState(g);
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
         FoodState state = state();
         Set<Identifier> tasted = state.tasted();
         g.text(font, title, left + 8, top + 6, LABEL, false);
@@ -208,7 +208,7 @@ public class JournalScreen extends Screen {
         }
         int sx = left + SCROLL_X, sy = top + SCROLL_Y;
         int knob = maxScroll() == 0 ? 0 : Math.round((SCROLL_H - 15) * (float) scroll / maxScroll());
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, maxScroll() == 0 ? SCROLLER_OFF : SCROLLER, sx, sy + knob, 12, 15);
+        g.blitSprite(GuiPipeline.TEXTURED, maxScroll() == 0 ? SCROLLER_OFF : SCROLLER, sx, sy + knob, 12, 15);
 
         int count = 0;
         for (Item item : dishes) if (tasted.contains(BuiltInRegistries.ITEM.getKey(item))) count++;
@@ -282,7 +282,7 @@ public class JournalScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         int before = scroll;
-        scroll = Mth.clamp(scroll - (int) Math.signum(scrollY), 0, maxScroll());
+        scroll = Math.clamp(scroll - (int) Math.signum(scrollY), 0, maxScroll());
         return scroll != before || super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
@@ -314,7 +314,7 @@ public class JournalScreen extends Screen {
 
     private void drag(double mouseY) {
         float at = (float) (mouseY - top - SCROLL_Y - 7.5) / (SCROLL_H - 15);
-        scroll = Mth.clamp(Math.round(at * maxScroll()), 0, maxScroll());
+        scroll = Math.clamp(Math.round(at * maxScroll()), 0, maxScroll());
     }
 
     /** The first row shown, for checks. */

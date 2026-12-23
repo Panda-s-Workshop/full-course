@@ -24,7 +24,7 @@ public final class TooltipWrap {
         // words: styled pieces up to and including a space it may break at
         List<List<FormattedText>> words = new ArrayList<>();
         List<FormattedText> word = new ArrayList<>();
-        line.visit((style, text) -> {
+        line.visitWithoutResult((style, text) -> {
             boolean whole = RecipeHints.WHOLE.equals(style.getInsertion());
             int from = 0;
             for (int i = 0; i < text.length(); i++) {
@@ -45,7 +45,7 @@ public final class TooltipWrap {
         int space = font.width(" ");
         for (List<FormattedText> w : words) {
             int full = font.width(FormattedText.composite(w));
-            int shown = w.getLast().getString().endsWith(" ") ? full - space : full; // a line's last space takes no room
+            int shown = w.getLast().getString(Integer.MAX_VALUE).endsWith(" ") ? full - space : full; // a line's last space takes no room
             int limit = out.isEmpty() ? room : room - font.width(INDENT);
             if (!current.isEmpty() && width + shown > limit) {
                 out.add(line(current, out.isEmpty()));

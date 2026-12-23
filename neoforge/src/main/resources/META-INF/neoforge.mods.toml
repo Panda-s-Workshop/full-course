@@ -41,6 +41,6 @@ config="fullcourse.mixins.json"
 [[dependencies.${mod_id}]]
     modId="cookingforblockheads"
     type="optional"
-    versionRange="[26.3.0,)"
+    versionRange="[26.4.0,)"
     ordering="AFTER"
     side="BOTH"

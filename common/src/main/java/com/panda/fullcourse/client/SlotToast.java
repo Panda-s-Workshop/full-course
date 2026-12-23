@@ -6,9 +6,9 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastManager;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -73,9 +73,9 @@ public final class SlotToast implements Toast {
     public void extractRenderState(GuiGraphicsExtractor g, Font font, long shownMs) {
         // the frame's top and bottom halves, its plain middle row repeated between them
         int h = height();
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, 160, 32, 0, 0, 0, 0, 160, 16);
-        for (int y = 16; y < h - 16; y++) g.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, 160, 32, 0, 16, 0, y, 160, 1);
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, 160, 32, 0, 16, 0, h - 16, 160, 16);
+        g.blitSprite(GuiPipeline.TEXTURED, BACKGROUND, 160, 32, 0, 0, 0, 0, 160, 16);
+        for (int y = 16; y < h - 16; y++) g.blitSprite(GuiPipeline.TEXTURED, BACKGROUND, 160, 32, 0, 16, 0, y, 160, 1);
+        g.blitSprite(GuiPipeline.TEXTURED, BACKGROUND, 160, 32, 0, 16, 0, h - 16, 160, 16);
         g.item(icon, 8, 8);
         g.text(font, title, TEXT_X, 7, Tier.FEAST.color(), false);
         for (int i = 0; i < body.size(); i++) g.text(font, body.get(i), TEXT_X, 18 + LINE * i, 0xFFFFFFFF, false);

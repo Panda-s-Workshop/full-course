@@ -212,10 +212,10 @@ final class FeastChecks {
     private static void feastUntouchedDrops(RuleChecks.Ctx c) {
         for (var feast : List.of(ModBlocks.ROAST_BANQUET.get(), ModBlocks.HARVEST_PIE.get(), ModBlocks.GLOW_BERRY_TART.get())) {
             BlockState full = feast.defaultBlockState();
-            List<ItemStack> drops = Block.getDrops(full, c.level(), c.spot(), null);
+            List<ItemStack> drops = Block.getDrops(full, c.level(), c.spot(), null, null, ItemStack.EMPTY);
             check(drops.size() == 1 && drops.getFirst().is(feast.asItem()), "an untouched %s drops itself: %s", feast, drops);
             for (int n = 0; n < feast.servings(); n++) {
-                List<ItemStack> started = Block.getDrops(full.setValue(FeastBlock.SERVINGS, n), c.level(), c.spot(), null);
+                List<ItemStack> started = Block.getDrops(full.setValue(FeastBlock.SERVINGS, n), c.level(), c.spot(), null, null, ItemStack.EMPTY);
                 check(started.isEmpty(), "%s with %s servings drops nothing: %s", feast, n, started);
             }
         }

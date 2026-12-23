@@ -60,7 +60,7 @@ public final class FullCourseNeoForge {
             e.sendRecipes(ModRecipes.kitchenTypes()); // for recipe viewers on the client
         });
         game.addListener((ServerStartedEvent e) -> FoodProfiles.all(e.getServer()));
-        game.addListener((RegisterCommandsEvent e) -> FullCourseCommand.register(e.getDispatcher(), e.getBuildContext()));
+        game.addListener((RegisterCommandsEvent e) -> FullCourseCommand.register(e.getDispatcher()));
         game.addListener((ServerStoppedEvent e) -> FoodProfiles.reset());
 
         com.panda.fullcourse.gametest.FullCourseGameTests.register(modBus);

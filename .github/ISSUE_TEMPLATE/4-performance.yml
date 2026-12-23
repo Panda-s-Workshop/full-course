@@ -62,8 +62,8 @@ body:
     id: neoforge
     attributes:
       label: NeoForge version
-      description: Full Course is for Minecraft 26.3 on NeoForge and Fabric.
-      placeholder: 26.3.0.89
+      description: Full Course is for Minecraft 26.4.1 on NeoForge and Fabric.
+      placeholder: 26.4.1.5-beta
     validations:
       required: true
 

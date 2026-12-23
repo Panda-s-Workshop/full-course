@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.ParseContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -568,11 +569,11 @@ final class KitchenChecks {
 
     private static void wildOnionsDropOnions(RuleChecks.Ctx c) {
         BlockPos pos = c.spot();
-        List<ItemStack> drops = Block.getDrops(ModBlocks.WILD_ONIONS.get().defaultBlockState(), c.level(), pos, null);
+        List<ItemStack> drops = Block.getDrops(ModBlocks.WILD_ONIONS.get().defaultBlockState(), c.level(), pos, null, null, ItemStack.EMPTY);
         check(drops.size() == 1 && drops.getFirst().is(item("onion")) && drops.getFirst().getCount() >= 1 && drops.getFirst().getCount() <= 2,
                 "wild onions drop 1-2 onions: %s", drops);
         var ripe = ModBlocks.ONIONS.get().getStateForAge(7);
-        int onions = Block.getDrops(ripe, c.level(), pos, null).stream().filter(s -> s.is(item("onion"))).mapToInt(ItemStack::getCount).sum();
+        int onions = Block.getDrops(ripe, c.level(), pos, null, null, ItemStack.EMPTY).stream().filter(s -> s.is(item("onion"))).mapToInt(ItemStack::getCount).sum();
         check(onions >= 1, "ripe onions drop onions: %s", onions);
     }
 
@@ -611,10 +612,9 @@ final class KitchenChecks {
 
     private static void tierCommand(RuleChecks.Ctx c) {
         var source = c.player().createCommandSourceStack().withSuppressedOutput();
-        var dispatcher = c.server().getCommands().getDispatcher();
         try {
-            int stew = dispatcher.execute("fullcourse tier fullcourse:vegetable_stew", source);
-            int dirt = dispatcher.execute("fullcourse tier minecraft:dirt", source);
+            int stew = run(c, "fullcourse tier fullcourse:vegetable_stew", source);
+            int dirt = run(c, "fullcourse tier minecraft:dirt", source);
             check(stew == 3 && dirt == 0, "/fullcourse tier: stew %s (3 stars), dirt %s (not a food)", stew, dirt);
         } catch (CommandSyntaxException e) {
             check(false, "/fullcourse tier failed to parse: %s", e.getMessage());
@@ -625,11 +625,10 @@ final class KitchenChecks {
     private static void mealsCommand(RuleChecks.Ctx c) {
         Services.PLATFORM.setFoodState(c.player(), FoodState.EMPTY);
         FoodRules.onEatDish(c.player(), item("vegetable_stew"), 6);
-        var dispatcher = c.server().getCommands().getDispatcher();
         var player = c.player().createCommandSourceStack().withPermission(PermissionSet.NO_PERMISSIONS).withSuppressedOutput();
         try {
-            int own = dispatcher.execute("fullcourse meals", player);
-            int named = dispatcher.execute("fullcourse meals @s", operator(c));
+            int own = run(c, "fullcourse meals", player);
+            int named = run(c, "fullcourse meals @s", operator(c));
             check(own == 1 && named == 1, "/fullcourse meals: %s and %s by name (1 meal)", own, named);
         } catch (CommandSyntaxException e) {
             check(false, "/fullcourse meals failed to parse: %s", e.getMessage());
@@ -642,21 +641,30 @@ final class KitchenChecks {
     }
 
     private static boolean parses(RuleChecks.Ctx c, String command, CommandSourceStack source) {
-        return !c.server().getCommands().getDispatcher().parse(command, source).getReader().canRead();
+        try {
+            c.server().getCommands().parseBox().parse(command, ParseContext.of(source)).unpack();
+            return true;
+        } catch (CommandSyntaxException e) {
+            return false;
+        }
+    }
+
+    /** Runs a command as the server does, parsed for what the source may use; its result. */
+    private static int run(RuleChecks.Ctx c, String command, CommandSourceStack source) throws CommandSyntaxException {
+        return c.server().getCommands().parseBox().parse(command, ParseContext.of(source)).unpack().executeAll(source, (context, success, result) -> {});
     }
 
     /** {@code /fullcourse unlock} raises the slots, never lowers them, and stops at the config's maximum. */
     private static void unlockCommand(RuleChecks.Ctx c) {
         Services.PLATFORM.setFoodState(c.player(), FoodState.EMPTY);
-        var dispatcher = c.server().getCommands().getDispatcher();
         var source = operator(c);
         String who = "@s";
         try {
-            int up = dispatcher.execute("fullcourse unlock " + who + " 4", source);
+            int up = run(c, "fullcourse unlock " + who + " 4", source);
             int four = FoodRules.state(c.player()).slots();
-            int down = dispatcher.execute("fullcourse unlock " + who + " 3", source);
+            int down = run(c, "fullcourse unlock " + who + " 3", source);
             int still = FoodRules.state(c.player()).slots();
-            int over = dispatcher.execute("fullcourse unlock " + who + " " + (FullCourseConfig.maxMealSlots() + 1), source);
+            int over = run(c, "fullcourse unlock " + who + " " + (FullCourseConfig.maxMealSlots() + 1), source);
             check(up == 1 && four == 4 && down == 0 && still == 4 && over == 0,
                     "/fullcourse unlock: to 4 gave %s (%s slots), to 3 gave %s (%s slots), past the maximum gave %s", up, four, down, still, over);
         } catch (CommandSyntaxException e) {
