@@ -67,7 +67,8 @@ jobs:
           curseforge-token: ${{ env.CURSEFORGE_TOKEN }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           github-tag: v${{ steps.version.outputs.version }}
-          github-generate-changelog: true
+          github-generate-changelog: false
+          changelog-file: CHANGELOG.md
           files: neoforge/build/libs/fullcourse-${{ steps.version.outputs.version }}-neoforge.jar
           name: Full Course ${{ steps.version.outputs.version }} (NeoForge)
           version: ${{ steps.version.outputs.version }}+neoforge
@@ -83,7 +84,8 @@ jobs:
           curseforge-token: ${{ env.CURSEFORGE_TOKEN }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           github-tag: v${{ steps.version.outputs.version }}
-          github-generate-changelog: true
+          github-generate-changelog: false
+          changelog-file: CHANGELOG.md
           files: fabric/build/libs/fullcourse-${{ steps.version.outputs.version }}-fabric.jar
           name: Full Course ${{ steps.version.outputs.version }} (Fabric)
           version: ${{ steps.version.outputs.version }}+fabric

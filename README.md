@@ -4,7 +4,7 @@
 
 **Website:** https://panda-s-workshop.github.io/full-course/ (every dish, recipe and number)
 
-**Download:** not released yet (CurseForge link here after the first release).
+**Download:** https://www.curseforge.com/minecraft/mc-mods/full-course (beta). For Minecraft 26.3, take 1.0.0-beta.2.
 
 A Minecraft 26.4.1 mod for NeoForge and Fabric, Java 25.
 
@@ -99,7 +99,7 @@ more than that:
 - **JEI**: a recipe category for each kitchen station. Hover the Cooking Pot's arrow for what the grid makes, or
   click it for all pot recipes.
 - **AppleSkin**: its hunger overlays and tooltips are hidden, since there is no food bar to show them on. With
-  `keepVanillaHunger` on they stay.
+  `keepVanillaHunger` on they stay. Untested on NeoForge 26.4.1: AppleSkin has no build for it yet.
 - **Cooking for Blockheads**: the Cooking Table lists Full Course's crafted dishes and ingredients and can sort them
   by tier, and its oven heats a Cooking Pot set on top while the oven is cooking something.
 
